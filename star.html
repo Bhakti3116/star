@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Star Galaxy</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    body{
+      overflow:hidden;
+      background:black;
+    }
+
+    canvas{
+      display:block;
+    }
+
+    .title{
+      position:absolute;
+      top:20px;
+      width:100%;
+      text-align:center;
+      color:white;
+      font-size:28px;
+      font-family:Arial,sans-serif;
+      letter-spacing:2px;
+      opacity:0.8;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="title">✨ Star Galaxy Simulation ✨</div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let stars = [];
+
+const STAR_COUNT = 300;
+
+// create stars
+for(let i = 0; i < STAR_COUNT; i++){
+  stars.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    radius: Math.random() * 2,
+    speed: Math.random() * 0.5 + 0.2,
+    alpha: Math.random()
+  });
+}
+
+function drawStars(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // background glow
+  const gradient = ctx.createRadialGradient(
+    canvas.width/2,
+    canvas.height/2,
+    0,
+    canvas.width/2,
+    canvas.height/2,
+    canvas.width
+  );
+
+  gradient.addColorStop(0,"#0d1b2a");
+  gradient.addColorStop(1,"black");
+
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  // stars
+  for(let i=0;i<stars.length;i++){
+    let s = stars[i];
+
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.radius, 0, Math.PI*2);
+
+    ctx.fillStyle = `rgba(255,255,255,${s.alpha})`;
+    ctx.fill();
+
+    // movement (downwards like drifting galaxy)
+    s.y += s.speed;
+
+    // reset position
+    if(s.y > canvas.height){
+      s.y = 0;
+      s.x = Math.random() * canvas.width;
+    }
+
+    // twinkling effect
+    s.alpha += (Math.random() - 0.5) * 0.05;
+    if(s.alpha < 0.2) s.alpha = 0.2;
+    if(s.alpha > 1) s.alpha = 1;
+  }
+
+  requestAnimationFrame(drawStars);
+}
+
+drawStars();
+
+window.addEventListener("resize", ()=>{
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+
+</script>
+
+</body>
+</html>
